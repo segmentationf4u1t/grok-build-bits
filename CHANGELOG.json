@@ -1,0 +1,22 @@
+[
+  {
+    "category": "fixes",
+    "description": "**Login now handles corrupt authentication files** by backing them up instead of prompting repeatedly.",
+    "breaking_change": false
+  },
+  {
+    "category": "fixes",
+    "description": "**Fixed loops getting stuck** when resuming sessions.",
+    "breaking_change": false
+  },
+  {
+    "category": "fixes",
+    "description": "**Stopped duplicate notifications** for background tasks and subagents waited on directly.",
+    "breaking_change": false
+  },
+  {
+    "category": "fixes",
+    "description": "**Loop indicators now disappear** properly when subagents shut down.",
+    "breaking_change": false
+  }
+]
