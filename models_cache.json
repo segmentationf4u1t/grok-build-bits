@@ -1,0 +1,35 @@
+{
+  "fetched_at": "2026-05-18T00:49:08.441219380Z",
+  "grok_version": "0.1.211",
+  "auth_method": "session",
+  "etag": "W/\"12930785890485913420\"",
+  "models": {
+    "grok-build": {
+      "info": {
+        "model": "grok-build",
+        "base_url": "https://cli-chat-proxy.grok.com/v1",
+        "name": "Grok Build",
+        "description": "Best for advanced coding tasks",
+        "max_completion_tokens": null,
+        "max_turns": null,
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "api_backend": "responses",
+        "auth_scheme": "bearer",
+        "extra_headers": {},
+        "context_window": 512000,
+        "use_concise": false,
+        "agent_type": null,
+        "inference_idle_timeout_secs": null,
+        "max_retries": null,
+        "hidden": false,
+        "reasoning_effort": null,
+        "supports_reasoning_effort": false,
+        "stream_tool_calls": null
+      },
+      "api_key": null,
+      "env_key": null,
+      "api_base_url": null
+    }
+  }
+}
