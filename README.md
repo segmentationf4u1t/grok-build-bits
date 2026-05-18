@@ -1,13 +1,13 @@
 
-# Grok Build CLI — Prompt & Self-Correction Loop Analysis
+# Grok Build CLI - Prompt & Self-Correction Loop Analysis
 
 > **Version**: 0.1.211 (May 2026)
-> **Binary**: `grok-linux-x86_64` — 107 MB statically-linked Rust binary
+> **Binary**: `grok-linux-x86_64` - 107 MB statically-linked Rust binary
 > **Model**: `grok-build` (512K context, `https://cli-chat-proxy.grok.com/v1`)
 
-This repository documents an analysis of the [Grok Build CLI](https://x.ai/cli) (by xAI), focusing on **how its self-correction loop works** — the mechanism that autonomously reviews, critiques, and fixes its own code across multiple turns.
+This repository documents an analysis of the [Grok Build CLI](https://x.ai/cli) (by xAI), focusing on **how its self-correction loop works** - the mechanism that autonomously reviews, critiques, and fixes its own code across multiple turns.
 
-All findings were extracted from the installed binary's bundled assets (`~/.grok/bundled/` — skills, personas, roles, agents) and from strings embedded in the binary itself. No source code access was used.
+All findings were extracted from the installed binary's bundled assets (`~/.grok/bundled/` - skills, personas, roles, agents) and from strings embedded in the binary itself. No source code access was used.
 
 ---
 
@@ -15,8 +15,8 @@ All findings were extracted from the installed binary's bundled assets (`~/.grok
 
 - [Binary Architecture](#binary-architecture)
 - [Self-Correction Loop Overview](#self-correction-loop-overview)
-- [1. `/implement` — The Main Implement-Review-Fix Loop](#1-implement--the-main-implement-review-fix-loop)
-- [2. `/check` — Simple Self-Verification](#2-check--simple-self-verification)
+- [1. `/implement` - The Main Implement-Review-Fix Loop](#1-implement--the-main-implement-review-fix-loop)
+- [2. `/check` - Simple Self-Verification](#2-check--simple-self-verification)
 - [3. Supporting Loops](#3-supporting-loops)
 - [Personas, Roles & Agents](#personas-roles--agents)
 - [The VERIFIER PROMPT](#the-verifier-prompt)
@@ -35,7 +35,7 @@ All findings were extracted from the installed binary's bundled assets (`~/.grok
 | **Model** | `grok-build` (temperature 0.7, top_p 0.95) |
 | **API Endpoint** | `https://cli-chat-proxy.grok.com/v1` |
 | **Auth** | OIDC with refresh tokens (`~/.grok/auth.json`) |
-| **Entrypoints** | `grok` and `agent` — both symlinks to the same binary |
+| **Entrypoints** | `grok` and `agent` - both symlinks to the same binary |
 
 The binary contains implementations for multiple tool ecosystems (Grok Build native, Cursor, OpenCode, Codex) and a subagent system with worktree isolation.
 
@@ -53,15 +53,15 @@ Grok Build uses a **multi-agent orchestrator pattern** where the LLM itself acts
 | `/check` | `/check [focus area]` | One-shot verifier subagent | `VERDICT: PASS` or retry up to 3× on FAIL |
 
 ### Both share these design patterns:
-- **Orchestrator never touches code** — all implementation, review, and fixes happen inside subagents
-- **Persona injection** — specialized instructions prepended to subagent prompts on first launch
-- **`resume_from`** — subagents are resumed (not re-launched) across rounds to preserve context
-- **`fork_context: true`** — initial launches get full conversation history
-- **Stalemate detection** — implementer/reviewer disagreements escalate to user
+- **Orchestrator never touches code** - all implementation, review, and fixes happen inside subagents
+- **Persona injection** - specialized instructions prepended to subagent prompts on first launch
+- **`resume_from`** - subagents are resumed (not re-launched) across rounds to preserve context
+- **`fork_context: true`** - initial launches get full conversation history
+- **Stalemate detection** - implementer/reviewer disagreements escalate to user
 
 ---
 
-## 1. `/implement` — The Main Implement-Review-Fix Loop
+## 1. `/implement` - The Main Implement-Review-Fix Loop
 
 **Source**: `~/.grok/bundled/skills/implement/SKILL.md` (975 lines)
 
@@ -80,7 +80,7 @@ Step 4: Fix
   └─ Resume SAME implementer → addresses ALL issues (including nits)
 Step 5: Re-review
   └─ Resume ALL SAME reviewers in parallel
-  └─ Go back to Step 3 — repeat until 0 issues from ALL reviewers
+  └─ Go back to Step 3 - repeat until 0 issues from ALL reviewers
 Step 6: Memory Flush
   └─ Save patterns to cross-session memory file
 ```
@@ -101,10 +101,10 @@ The `--effort N` parameter (1-5) controls how many reviewers participate:
 
 | Specialist | Focus Areas | Persona Injected? |
 |-----------|-------------|-------------------|
-| **General** | Code quality, bugs, naming, SOLID, style | Yes — `reviewer` |
-| **Tests** | Test coverage, edge cases, mocking quality | No — prompt-only |
-| **Security** | Auth, injection, data handling, OWASP Top 10 | Yes — `security-auditor` |
-| **Plan Alignment** | Implementation matches design, no scope drift | No — prompt-only |
+| **General** | Code quality, bugs, naming, SOLID, style | Yes - `reviewer` |
+| **Tests** | Test coverage, edge cases, mocking quality | No - prompt-only |
+| **Security** | Auth, injection, data handling, OWASP Top 10 | Yes - `security-auditor` |
+| **Plan Alignment** | Implementation matches design, no scope drift | No - prompt-only |
 
 Specialists are auto-selected based on the task description:
 - Mentions of auth/security/user input/API keys → **Security**
@@ -116,7 +116,7 @@ Specialists are auto-selected based on the task description:
 Subagents are **resumed** via `resume_from`, not re-launched:
 - Preserves full conversation context across rounds
 - If resume fails (subagent expired), fresh launch with warning
-- Persona instructions prepended only on initial launch — already in transcript on resume
+- Persona instructions prepended only on initial launch - already in transcript on resume
 
 ### Stalemate Detection
 
@@ -124,7 +124,7 @@ When implementer and reviewer disagree:
 1. Implementer marks issue `Status: wontfix` with technical justification
 2. Reviewer re-opens it (`Status: open`) in next round
 3. → **Escalated to user** with both positions presented as choices
-4. User decision is **final** — implementer must comply without further debate
+4. User decision is **final** - implementer must comply without further debate
 
 ### Cross-Session Memory
 
@@ -137,57 +137,57 @@ Issue patterns persist across sessions via `$HOME/.grok/implement-memory/<worksp
 
 ### Exit Condition
 
-**All reviewers must report 0 issues of any severity in the same round.** No iteration cap. Every issue — including nits, suggestions, and style feedback — must be addressed. If security reviewer has 0 but general reviewer has 2, implementer fixes those 2 and all reviewers re-review in the next round.
+**All reviewers must report 0 issues of any severity in the same round.** No iteration cap. Every issue - including nits, suggestions, and style feedback - must be addressed. If security reviewer has 0 but general reviewer has 2, implementer fixes those 2 and all reviewers re-review in the next round.
 
 ---
 
-## 2. `/check` — Simple Self-Verification
+## 2. `/check` - Simple Self-Verification
 
 **Source**: `~/.grok/skills/check/SKILL.md` (280 lines)
 
 A simpler one-shot verification that spawns a verifier subagent with a comprehensive VERIFIER PROMPT:
 
 ### Phase A: Trace Review (always runs)
-1. **Understand the request** — build checklist of all deliverables from full conversation
-2. **Reconstruct what happened** — trace every tool call, command, outcome
-3. **Verify current state** — inspect environment yourself, don't trust claims
+1. **Understand the request** - build checklist of all deliverables from full conversation
+2. **Reconstruct what happened** - trace every tool call, command, outcome
+3. **Verify current state** - inspect environment yourself, don't trust claims
 
 ### Phase B: Code Review (if code was involved)
-4. **Collect diff** — `git diff`, `git diff --cached`, `git log`
-5. **Evaluate code** — correctness, adequacy, excess, edge cases
-6. **Build and test** — compile, run test suite, run linters
-7. **Design and run verification checks** — write custom tests/scripts to verify
-8. **Review code** — bugs, security, validation, regressions, test quality
+4. **Collect diff** - `git diff`, `git diff --cached`, `git log`
+5. **Evaluate code** - correctness, adequacy, excess, edge cases
+6. **Build and test** - compile, run test suite, run linters
+7. **Design and run verification checks** - write custom tests/scripts to verify
+8. **Review code** - bugs, security, validation, regressions, test quality
 
 ### Output
-- `VERDICT: PASS` — work correctly and adequately addresses user's requests
-- `VERDICT: FAIL` — issues need fixing (with precise file:line and error output)
-- On FAIL: fix issues, re-run `/check` — repeat **up to 3 times**
+- `VERDICT: PASS` - work correctly and adequately addresses user's requests
+- `VERDICT: FAIL` - issues need fixing (with precise file:line and error output)
+- On FAIL: fix issues, re-run `/check` - repeat **up to 3 times**
 
 ### Mode Detection
-- **Same-turn mode**: User task + `/check` — complete task first, then verify
-- **Standalone mode**: Just `/check` — verify previous turn's work
+- **Same-turn mode**: User task + `/check` - complete task first, then verify
+- **Standalone mode**: Just `/check` - verify previous turn's work
 
 ---
 
 ## 3. Supporting Loops
 
-### `/design` — Design Document Review Loop
+### `/design` - Design Document Review Loop
 **Source**: `~/.grok/bundled/skills/design/SKILL.md` (307 lines)
 
 Write → Review → Revise → Re-review loop for system design documents. Produces PR Plan + Key Decisions. Same stalemate detection and `resume_from` pattern.
 
-### `/review` — Standalone Code Review
+### `/review` - Standalone Code Review
 **Source**: `~/.grok/bundled/skills/review/SKILL.md` (581 lines)
 
 Single-reviewer review with three modes: local changes, named branch, or GitHub PR. PR mode posts findings as a PENDING GitHub review with inline comments validated against actual diff lines.
 
-### `/best-of-n` — Parallel Implementation Tournament
+### `/best-of-n` - Parallel Implementation Tournament
 **Source**: `~/.grok/skills/best-of-n/SKILL.md` (93 lines)
 
 Spawn N subagents in isolated worktrees, evaluate all on Correctness > Code Quality > Safety, apply the winner.
 
-### `/pr-babysit` — Autonomous PR Monitoring
+### `/pr-babysit` - Autonomous PR Monitoring
 **Source**: `~/.grok/bundled/skills/pr-babysit/SKILL.md` (915 lines)
 
 Watch PRs, detect CI failures, review comments, merge conflicts. Fix autonomously inside Task subagents. Supports Graphite stacks and GitHub stacked PRs.
@@ -200,12 +200,12 @@ Watch PRs, detect CI failures, review comments, merge conflicts. Fix autonomousl
 
 | Persona | Description | Reasoning | Fork Context |
 |---------|-------------|-----------|-------------|
-| **implementer** | Pragmatic implementer. Follow patterns, smallest change, push back on bad feedback. | — | true |
+| **implementer** | Pragmatic implementer. Follow patterns, smallest change, push back on bad feedback. | - | true |
 | **reviewer** | Meticulous code reviewer. Structured notes with severity/file:line/suggestion. Never fixes code. | high | true |
 | **security-auditor** | Security engineer. Real vulnerabilities, not theoretical risks. OWASP, data flow tracing. | high | true |
 | **design-doc-writer** | Systems architect. Mermaid diagrams, quantified targets, senior engineer audience. | high | true |
 | **design-doc-reviewer** | Staff engineer. Verifies claims against codebase, distinguishes blocking vs suggestion. | high | true |
-| **researcher** | Thorough researcher. Exhaust search avenues, cite file:line, show evidence chain. | high | — |
+| **researcher** | Thorough researcher. Exhaust search avenues, cite file:line, show evidence chain. | high | - |
 | **test-writer** | Test engineer. Happy/edge/error/concurrency/integration. Table-driven, deterministic. | high | true |
 
 Full persona instructions: [`personas/`](personas/)
@@ -249,26 +249,26 @@ this session correctly and completely addresses the user's requests.
 - If no focus area, verify ALL work done in this session
 
 === WORKFLOW ===
-Phase A (Trace Review) — always runs:
-  1. UNDERSTAND THE REQUEST — build checklist from full conversation
-  2. RECONSTRUCT WHAT HAPPENED — trace every tool call, command, outcome
-  3. VERIFY CURRENT STATE — inspect environment, don't trust claims
+Phase A (Trace Review) - always runs:
+  1. UNDERSTAND THE REQUEST - build checklist from full conversation
+  2. RECONSTRUCT WHAT HAPPENED - trace every tool call, command, outcome
+  3. VERIFY CURRENT STATE - inspect environment, don't trust claims
 
-Phase B (Code Review) — runs when code is involved:
+Phase B (Code Review) - runs when code is involved:
   4. COLLECT THE DIFF OR READ THE CODE
-  5. EVALUATE THE CODE — correctness, adequacy, excess, edge cases
-  6. BUILD AND TEST — broken build/test = automatic FAIL
-  7. DESIGN AND RUN VERIFICATION CHECKS — write custom tests
-  8. REVIEW THE CODE — bugs, security, validation, regressions
+  5. EVALUATE THE CODE - correctness, adequacy, excess, edge cases
+  6. BUILD AND TEST - broken build/test = automatic FAIL
+  7. DESIGN AND RUN VERIFICATION CHECKS - write custom tests
+  8. REVIEW THE CODE - bugs, security, validation, regressions
 
 === VERDICT ===
-VERDICT: PASS — work correctly addresses user's requests
-VERDICT: FAIL — issues need fixing (with precise file:line, error output)
+VERDICT: PASS - work correctly addresses user's requests
+VERDICT: FAIL - issues need fixing (with precise file:line, error output)
 
 === IMPORTANT PRINCIPLES ===
 - Verify outcomes, not just code
 - Do not accept proxy signals as proof
-- Do not invent issues — if correct, say PASS
+- Do not invent issues - if correct, say PASS
 - Focus on what the user actually asked for
 ```
 
@@ -327,14 +327,14 @@ Subagent coordinator channel closed -- cannot spawn subagent
 ├── CHANGELOG.json                  ← Per-release changelog
 │
 ├── skills/                         ← Raw orchestrator logic (full SKILL.md files)
-│   ├── implement-skill.md          ← 975 lines — the main loop
+│   ├── implement-skill.md          ← 975 lines - the main loop
 │   ├── check-skill.md              ← 280 lines
 │   ├── review-skill.md             ← 581 lines
 │   ├── design-skill.md             ← 307 lines
 │   ├── best-of-n-skill.md          ← 93 lines
 │   └── pr-babysit-skill.md         ← 915 lines
 
-├── personas/                       ← Persona definitions (.toml only — matches ~/.grok/bundled/personas/)
+├── personas/                       ← Persona definitions (.toml only - matches ~/.grok/bundled/personas/)
 │   ├── implementer.toml
 │   ├── reviewer.toml
 │   ├── security-auditor.toml
@@ -370,12 +370,12 @@ Subagent coordinator channel closed -- cannot spawn subagent
 
 ## Key Takeaways
 
-1. **The orchestrator is the LLM itself** — skills are markdown files that instruct the LLM how to coordinate subagents. The LLM reads the SKILL.md at invocation time and executes it step by step.
+1. **The orchestrator is the LLM itself** - skills are markdown files that instruct the LLM how to coordinate subagents. The LLM reads the SKILL.md at invocation time and executes it step by step.
 
-2. **Self-correction is not magic** — it's a deterministic review-fix loop with explicit exit conditions, stalemate detection, and user escalation paths. The innovation is in the *thoroughness* (all nits must be fixed) and *parallelism* (up to 6 simultaneous reviewers).
+2. **Self-correction is not magic** - it's a deterministic review-fix loop with explicit exit conditions, stalemate detection, and user escalation paths. The innovation is in the *thoroughness* (all nits must be fixed) and *parallelism* (up to 6 simultaneous reviewers).
 
-3. **Memory makes it improve over time** — issue patterns from every run are persisted, deduplicated, and injected as "past issues to avoid" into future implementer and reviewer prompts.
+3. **Memory makes it improve over time** - issue patterns from every run are persisted, deduplicated, and injected as "past issues to avoid" into future implementer and reviewer prompts.
 
-4. **Subagent resume is the secret sauce** — by resuming the same subagent across rounds (rather than spawning fresh), the system preserves full context and avoids repeating work. This is what makes multi-round correction loops viable.
+4. **Subagent resume is the secret sauce** - by resuming the same subagent across rounds (rather than spawning fresh), the system preserves full context and avoids repeating work. This is what makes multi-round correction loops viable.
 
-5. **All prompts are plaintext** — personas, roles, agents, and skill orchestrator instructions are all human-readable markdown and TOML files on disk. Nothing is obfuscated or compiled into the binary beyond standard Rust string constants.
+5. **All prompts are plaintext** - personas, roles, agents, and skill orchestrator instructions are all human-readable markdown and TOML files on disk. Nothing is obfuscated or compiled into the binary beyond standard Rust string constants.
